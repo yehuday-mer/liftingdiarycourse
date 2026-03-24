@@ -1,73 +1,23 @@
-'use client';
-
-import { useState } from 'react';
-import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { getWorkoutsForDate } from '@/data/workouts';
+import { DashboardDatePicker } from './date-picker';
 
-type SetData = { setNumber: number; reps: number; weight: string; weightUnit: string };
-type ExerciseData = { name: string; sets: SetData[] };
-type WorkoutData = { id: number; name: string; completedAt: Date | null; exercises: ExerciseData[] };
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  const { date: dateParam } = await searchParams;
+  const selected = dateParam ? new Date(dateParam) : new Date();
 
-const MOCK_WORKOUTS: WorkoutData[] = [
-  {
-    id: 1,
-    name: 'Morning Push',
-    completedAt: new Date(),
-    exercises: [
-      {
-        name: 'Bench Press',
-        sets: [
-          { setNumber: 1, reps: 8, weight: '80', weightUnit: 'kg' },
-          { setNumber: 2, reps: 8, weight: '80', weightUnit: 'kg' },
-          { setNumber: 3, reps: 6, weight: '85', weightUnit: 'kg' },
-        ],
-      },
-      {
-        name: 'Overhead Press',
-        sets: [
-          { setNumber: 1, reps: 10, weight: '50', weightUnit: 'kg' },
-          { setNumber: 2, reps: 9, weight: '50', weightUnit: 'kg' },
-        ],
-      },
-    ],
-  },
-];
-
-export default function DashboardPage() {
-  const [selected, setSelected] = useState<Date>(new Date());
-  const [open, setOpen] = useState(false);
-
-  const workouts = MOCK_WORKOUTS;
+  const workouts = await getWorkoutsForDate(selected);
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold">Dashboard</h1>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="gap-2">
-              <CalendarIcon className="h-4 w-4" />
-              {format(selected, 'do MMM yyyy')}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="end">
-            <Calendar
-              mode="single"
-              selected={selected}
-              onSelect={(day) => {
-                if (day) {
-                  setSelected(day);
-                  setOpen(false);
-                }
-              }}
-            />
-          </PopoverContent>
-        </Popover>
+        <DashboardDatePicker selected={selected} />
       </div>
 
       {workouts.length === 0 ? (
